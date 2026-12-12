@@ -8,9 +8,10 @@ React Native (Expo) app to track daily income, expenses and transfers.
 - Pay expenses from any account or credit card
 - Default categories (Social Life, Transport, Culture, Health, Education, EMI, Food) plus your own with a custom icon and colour
 - Home page with monthly income, expense and total balance
+- Reports tab: monthly summary, 6-month income vs expense chart, category breakdown
 
 ## Planned
-- Dashboard charts and reports
+- Google Drive sync (planned below)
 - Google Drive sync (hidden app data folder)
 
 ## Run locally

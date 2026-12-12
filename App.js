@@ -11,6 +11,7 @@ import { getDb } from './src/db';
 import { colors } from './src/theme';
 import HomeScreen from './src/screens/HomeScreen';
 import AccountsScreen from './src/screens/AccountsScreen';
+import ReportsScreen from './src/screens/ReportsScreen';
 import CategoriesScreen from './src/screens/CategoriesScreen';
 import AddTransactionScreen from './src/screens/AddTransactionScreen';
 import AddAccountScreen from './src/screens/AddAccountScreen';
@@ -19,7 +20,7 @@ import AddCategoryScreen from './src/screens/AddCategoryScreen';
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
-const TAB_ICONS = { Home: 'home-variant', Accounts: 'wallet', Categories: 'shape' };
+const TAB_ICONS = { Home: 'home-variant', Reports: 'chart-bar', Accounts: 'wallet', Categories: 'shape' };
 
 function Tabs() {
   return (
@@ -33,6 +34,7 @@ function Tabs() {
       })}
     >
       <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Reports" component={ReportsScreen} />
       <Tab.Screen name="Accounts" component={AccountsScreen} />
       <Tab.Screen name="Categories" component={CategoriesScreen} />
     </Tab.Navigator>

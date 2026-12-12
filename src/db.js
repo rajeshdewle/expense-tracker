@@ -194,6 +194,38 @@ export async function deleteTransaction(id) {
   await db.runAsync('DELETE FROM transactions WHERE id = ?', [id]);
 }
 
+// Totals per category for one type ('expense' | 'income') in a date range.
+export async function categoryTotals(type, from, to) {
+  const db = await getDb();
+  return db.getAllAsync(
+    `SELECT c.id, COALESCE(c.name, 'Uncategorized') AS name,
+            COALESCE(c.icon, 'dots-horizontal') AS icon,
+            COALESCE(c.color, '#64748B') AS color,
+            SUM(t.amount) AS total
+     FROM transactions t
+     LEFT JOIN categories c ON c.id = t.category_id
+     WHERE t.type = ? AND t.date >= ? AND t.date <= ?
+     GROUP BY c.id
+     ORDER BY total DESC`,
+    [type, from, to]
+  );
+}
+
+// Income and expense totals per month for the last `months` months ending at (year, month).
+export async function monthlyTotals(year, month, months) {
+  const out = [];
+  for (let i = months - 1; i >= 0; i--) {
+    const d = new Date(year, month - i, 1);
+    const y = d.getFullYear();
+    const m = d.getMonth();
+    const last = new Date(y, m + 1, 0).getDate();
+    const p = (n) => String(n).padStart(2, '0');
+    const sum = await periodSummary(`${y}-${p(m + 1)}-01`, `${y}-${p(m + 1)}-${p(last)}`);
+    out.push({ year: y, month: m, income: sum.income, expense: sum.expense });
+  }
+  return out;
+}
+
 export async function periodSummary(from, to) {
   const db = await getDb();
   const rows = await db.getAllAsync(
