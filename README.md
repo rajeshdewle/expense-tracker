@@ -11,7 +11,6 @@ React Native (Expo) app to track daily income, expenses and transfers.
 - Reports tab: monthly summary, 6-month income vs expense chart, category breakdown
 
 ## Planned
-- Google Drive sync (planned below)
 - Google Drive sync (hidden app data folder)
 
 ## Run locally
