@@ -10,9 +10,12 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { getDb } from './src/db';
 import { colors } from './src/theme';
 import HomeScreen from './src/screens/HomeScreen';
+import TransactionsScreen from './src/screens/TransactionsScreen';
 import AccountsScreen from './src/screens/AccountsScreen';
 import ReportsScreen from './src/screens/ReportsScreen';
 import CategoriesScreen from './src/screens/CategoriesScreen';
+import MoreScreen from './src/screens/MoreScreen';
+import PcManagerScreen from './src/screens/PcManagerScreen';
 import AddTransactionScreen from './src/screens/AddTransactionScreen';
 import AddAccountScreen from './src/screens/AddAccountScreen';
 import AddCategoryScreen from './src/screens/AddCategoryScreen';
@@ -20,7 +23,12 @@ import AddCategoryScreen from './src/screens/AddCategoryScreen';
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
-const TAB_ICONS = { Home: 'home-variant', Reports: 'chart-bar', Accounts: 'wallet', Categories: 'shape' };
+const TAB_ICONS = {
+  Home: 'home-variant',
+  Transactions: 'receipt-text',
+  Account: 'wallet',
+  More: 'dots-horizontal',
+};
 
 function Tabs() {
   return (
@@ -34,9 +42,9 @@ function Tabs() {
       })}
     >
       <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Reports" component={ReportsScreen} />
-      <Tab.Screen name="Accounts" component={AccountsScreen} />
-      <Tab.Screen name="Categories" component={CategoriesScreen} />
+      <Tab.Screen name="Transactions" component={TransactionsScreen} />
+      <Tab.Screen name="Account" component={AccountsScreen} />
+      <Tab.Screen name="More" component={MoreScreen} />
     </Tab.Navigator>
   );
 }
@@ -73,6 +81,9 @@ export default function App() {
           <Stack.Screen name="AddTransaction" component={AddTransactionScreen} />
           <Stack.Screen name="AddAccount" component={AddAccountScreen} />
           <Stack.Screen name="AddCategory" component={AddCategoryScreen} />
+          <Stack.Screen name="Reports" component={ReportsScreen} options={{ title: '' }} />
+          <Stack.Screen name="Categories" component={CategoriesScreen} options={{ title: '' }} />
+          <Stack.Screen name="PcManager" component={PcManagerScreen} options={{ title: 'PC Manager' }} />
         </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaProvider>

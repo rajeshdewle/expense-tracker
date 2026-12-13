@@ -7,11 +7,15 @@ React Native (Expo) app to track daily income, expenses and transfers.
 - Accounts (cash, bank, credit card) with opening balance; credit cards show outstanding and available limit
 - Pay expenses from any account or credit card
 - Default categories (Social Life, Transport, Culture, Health, Education, EMI, Food) plus your own with a custom icon and colour
-- Home page with monthly income, expense and total balance
-- Reports tab: monthly summary, 6-month income vs expense chart, category breakdown
+- Home dashboard with account balance, monthly income and expenses, savings, a six-month chart and top spending categories
+- Transactions tab for adding, editing and reviewing entries
+- Account tab for managing cash, bank and credit card accounts
+- More tab for categories and the planned PC Manager feature
+- Reports screen: monthly summary, 6-month income vs expense chart and category breakdown
 
 ## Planned
 - Google Drive sync (hidden app data folder)
+- PC Manager local web server with secure pairing for managing data on a computer
 
 ## Run locally
 ```bash

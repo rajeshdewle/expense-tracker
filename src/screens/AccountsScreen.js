@@ -59,7 +59,7 @@ export default function AccountsScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <Text style={styles.title}>Accounts</Text>
+      <Text style={styles.title}>Account</Text>
       <FlatList
         data={accounts}
         keyExtractor={(a) => String(a.id)}
