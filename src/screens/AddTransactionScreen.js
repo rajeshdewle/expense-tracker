@@ -1,8 +1,9 @@
-import React, { useEffect, useLayoutEffect, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import {
   Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text,
   TextInput, TouchableOpacity, View,
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors, typeColor } from '../theme';
@@ -57,18 +58,17 @@ export default function AddTransactionScreen({ navigation, route }) {
     })();
   }, [editId]);
 
-  // Reload categories when the type changes (transfers have none).
-  useEffect(() => {
+  // Reload categories whenever this screen is focused and when the type changes.
+  const loadCategories = useCallback(async () => {
     if (type === 'transfer') {
       setCategories([]);
       return;
     }
-    (async () => {
-      const cats = await listCategories(type);
-      setCategories(cats);
-      setCategoryId((cur) => (cats.some((c) => c.id === cur) ? cur : null));
-    })();
+    const cats = await listCategories(type);
+    setCategories(cats);
+    setCategoryId((cur) => (cats.some((c) => c.id === cur) ? cur : null));
   }, [type]);
+  useFocusEffect(useCallback(() => { loadCategories(); }, [loadCategories]));
 
   const onSave = async () => {
     const value = parseFloat(amount);
