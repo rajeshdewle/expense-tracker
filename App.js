@@ -15,7 +15,6 @@ import AccountsScreen from './src/screens/AccountsScreen';
 import ReportsScreen from './src/screens/ReportsScreen';
 import CategoriesScreen from './src/screens/CategoriesScreen';
 import MoreScreen from './src/screens/MoreScreen';
-import PcManagerScreen from './src/screens/PcManagerScreen';
 import AddTransactionScreen from './src/screens/AddTransactionScreen';
 import AddAccountScreen from './src/screens/AddAccountScreen';
 import AddCategoryScreen from './src/screens/AddCategoryScreen';
@@ -83,7 +82,6 @@ export default function App() {
           <Stack.Screen name="AddCategory" component={AddCategoryScreen} />
           <Stack.Screen name="Reports" component={ReportsScreen} options={{ title: '' }} />
           <Stack.Screen name="Categories" component={CategoriesScreen} options={{ title: '' }} />
-          <Stack.Screen name="PcManager" component={PcManagerScreen} options={{ title: 'PC Manager' }} />
         </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaProvider>

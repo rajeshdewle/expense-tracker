@@ -6,7 +6,6 @@ import { colors } from '../theme';
 
 const OPTIONS = [
   { title: 'Categories', subtitle: 'Manage income and expense categories', icon: 'shape-outline', screen: 'Categories' },
-  { title: 'PC Manager', subtitle: 'Manage your finances from a computer on your Wi-Fi', icon: 'laptop', screen: 'PcManager' },
 ];
 
 export default function MoreScreen({ navigation }) {
