@@ -4,9 +4,9 @@ import { useFocusEffect } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../theme';
-import { money, monthLabel, monthRange } from '../format';
+import { dayLabel, money, monthLabel, monthRange } from '../format';
 import { CategoryIcon } from '../icons';
-import { categoryTotals, monthlyTotals, periodSummary } from '../db';
+import { categoryTotals, categoryTransactions, monthlyTotals, periodSummary } from '../db';
 
 const SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -18,6 +18,10 @@ export default function ReportsScreen() {
   const [cats, setCats] = useState([]);
   const [summary, setSummary] = useState({ income: 0, expense: 0 });
   const [trend, setTrend] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [categoryEntries, setCategoryEntries] = useState([]);
+  const [loadingEntries, setLoadingEntries] = useState(false);
+  const [entriesError, setEntriesError] = useState(false);
 
   const load = useCallback(async () => {
     const { from, to } = monthRange(year, month);
@@ -46,77 +50,145 @@ export default function ReportsScreen() {
   const maxTrend = Math.max(1, ...trend.flatMap((t) => [t.income, t.expense]));
   const saved = summary.income - summary.expense;
 
+  const openCategory = async (category) => {
+    setSelectedCategory(category);
+    setLoadingEntries(true);
+    setEntriesError(false);
+    setCategoryEntries([]);
+    const { from, to } = monthRange(year, month);
+    try {
+      const entries = await categoryTransactions(category.id, tab, from, to);
+      setCategoryEntries(entries);
+    } catch {
+      setEntriesError(true);
+    } finally {
+      setLoadingEntries(false);
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
-        <Text style={styles.title}>Reports</Text>
-
-        <View style={styles.monthBar}>
-          <TouchableOpacity onPress={() => shiftMonth(-1)} hitSlop={12}>
-            <MaterialCommunityIcons name="chevron-left" size={28} color={colors.text} />
-          </TouchableOpacity>
-          <Text style={styles.monthText}>{monthLabel(year, month)}</Text>
-          <TouchableOpacity onPress={() => shiftMonth(1)} hitSlop={12}>
-            <MaterialCommunityIcons name="chevron-right" size={28} color={colors.text} />
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.card}>
-          <Row label="Income" value={money(summary.income)} color={colors.income} />
-          <Row label="Expense" value={money(summary.expense)} color={colors.expense} />
-          <View style={styles.divider} />
-          <Row label={saved >= 0 ? 'Saved' : 'Overspent'} value={money(Math.abs(saved))} color={saved >= 0 ? colors.income : colors.expense} bold />
-        </View>
-
-        <Text style={styles.section}>Last 6 months</Text>
-        <View style={[styles.card, styles.chart]}>
-          {trend.map((t) => (
-            <View key={`${t.year}-${t.month}`} style={styles.barGroup}>
-              <View style={styles.bars}>
-                <View style={[styles.bar, { height: 110 * (t.income / maxTrend), backgroundColor: colors.income }]} />
-                <View style={[styles.bar, { height: 110 * (t.expense / maxTrend), backgroundColor: colors.expense }]} />
-              </View>
-              <Text style={styles.barLabel}>{SHORT[t.month]}</Text>
-            </View>
-          ))}
-        </View>
-        <View style={styles.legend}>
-          <Legend color={colors.income} label="Income" />
-          <Legend color={colors.expense} label="Expense" />
-        </View>
-
-        <Text style={styles.section}>By category</Text>
-        <View style={styles.segment}>
-          {['expense', 'income'].map((t) => (
-            <TouchableOpacity key={t} style={[styles.segBtn, tab === t && styles.segOn]} onPress={() => setTab(t)}>
-              <Text style={[styles.segText, tab === t && { color: '#fff' }]}>{t === 'expense' ? 'Expense' : 'Income'}</Text>
+        {selectedCategory ? (
+          <>
+            <TouchableOpacity
+              style={styles.detailHeader}
+              onPress={() => setSelectedCategory(null)}
+              accessibilityRole="button"
+              accessibilityLabel="Back to report categories"
+            >
+              <MaterialCommunityIcons name="chevron-left" size={24} color={colors.primary} />
+              <CategoryIcon
+                name={selectedCategory.icon}
+                color={selectedCategory.color}
+                size={36}
+              />
+              <Text style={styles.detailTitle}>{selectedCategory.name}</Text>
             </TouchableOpacity>
-          ))}
-        </View>
-
-        {cats.length === 0 ? (
-          <Text style={styles.empty}>No {tab} entries this month.</Text>
-        ) : (
-          <View style={styles.card}>
-            {cats.map((c) => {
-              const pct = total ? (c.total / total) * 100 : 0;
-              return (
-                <View key={String(c.id)} style={styles.catRow}>
-                  <CategoryIcon name={c.icon} color={c.color} size={36} />
-                  <View style={{ flex: 1, marginLeft: 10 }}>
-                    <View style={styles.catTop}>
-                      <Text style={styles.catName}>{c.name}</Text>
-                      <Text style={styles.catAmt}>{money(c.total)}</Text>
+            <Text style={styles.detailPeriod}>{monthLabel(year, month)}</Text>
+            {loadingEntries ? (
+              <Text style={styles.empty}>Loading entries…</Text>
+            ) : entriesError ? (
+              <TouchableOpacity onPress={() => openCategory(selectedCategory)}>
+                <Text style={styles.empty}>Could not load entries. Tap to try again.</Text>
+              </TouchableOpacity>
+            ) : categoryEntries.length === 0 ? (
+              <Text style={styles.empty}>No entries for this category this month.</Text>
+            ) : (
+              <View style={styles.card}>
+                {categoryEntries.map((entry) => (
+                  <View key={String(entry.id)} style={styles.entryRow}>
+                    <View style={styles.entryInfo}>
+                      <Text style={styles.entryDate}>{dayLabel(entry.date)}</Text>
+                      <Text style={styles.entrySub} numberOfLines={2}>
+                        {entry.account_name}{entry.note ? `  ·  ${entry.note}` : ''}
+                      </Text>
                     </View>
-                    <View style={styles.track}>
-                      <View style={[styles.fill, { width: `${pct}%`, backgroundColor: c.color }]} />
-                    </View>
-                    <Text style={styles.pct}>{pct.toFixed(1)}%</Text>
+                    <Text style={[styles.entryAmount, { color: tab === 'expense' ? colors.expense : colors.income }]}>
+                      {money(entry.amount)}
+                    </Text>
                   </View>
+                ))}
+              </View>
+            )}
+          </>
+        ) : (
+          <>
+            <View style={styles.monthBar}>
+              <TouchableOpacity onPress={() => shiftMonth(-1)} hitSlop={12}>
+                <MaterialCommunityIcons name="chevron-left" size={28} color={colors.text} />
+              </TouchableOpacity>
+              <Text style={styles.monthText}>{monthLabel(year, month)}</Text>
+              <TouchableOpacity onPress={() => shiftMonth(1)} hitSlop={12}>
+                <MaterialCommunityIcons name="chevron-right" size={28} color={colors.text} />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.card}>
+              <Row label="Income" value={money(summary.income)} color={colors.income} />
+              <Row label="Expense" value={money(summary.expense)} color={colors.expense} />
+              <View style={styles.divider} />
+              <Row label={saved >= 0 ? 'Saved' : 'Overspent'} value={money(Math.abs(saved))} color={saved >= 0 ? colors.income : colors.expense} bold />
+            </View>
+
+            <Text style={styles.section}>Last 6 months</Text>
+            <View style={[styles.card, styles.chart]}>
+              {trend.map((t) => (
+                <View key={`${t.year}-${t.month}`} style={styles.barGroup}>
+                  <View style={styles.bars}>
+                    <View style={[styles.bar, { height: 110 * (t.income / maxTrend), backgroundColor: colors.income }]} />
+                    <View style={[styles.bar, { height: 110 * (t.expense / maxTrend), backgroundColor: colors.expense }]} />
+                  </View>
+                  <Text style={styles.barLabel}>{SHORT[t.month]}</Text>
                 </View>
-              );
-            })}
-          </View>
+              ))}
+            </View>
+            <View style={styles.legend}>
+              <Legend color={colors.income} label="Income" />
+              <Legend color={colors.expense} label="Expense" />
+            </View>
+
+            <Text style={styles.section}>By category</Text>
+            <View style={styles.segment}>
+              {['expense', 'income'].map((t) => (
+                <TouchableOpacity key={t} style={[styles.segBtn, tab === t && styles.segOn]} onPress={() => setTab(t)}>
+                  <Text style={[styles.segText, tab === t && { color: '#fff' }]}>{t === 'expense' ? 'Expense' : 'Income'}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            {cats.length === 0 ? (
+              <Text style={styles.empty}>No {tab} entries this month.</Text>
+            ) : (
+              <View style={styles.card}>
+                {cats.map((c) => {
+                  const pct = total ? (c.total / total) * 100 : 0;
+                  return (
+                    <TouchableOpacity
+                      key={String(c.id)}
+                      style={styles.catRow}
+                      onPress={() => openCategory(c)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${c.name}, ${money(c.total)}, ${pct.toFixed(1)} percent. Show entries.`}
+                    >
+                      <CategoryIcon name={c.icon} color={c.color} size={36} />
+                      <View style={{ flex: 1, marginLeft: 10 }}>
+                        <View style={styles.catTop}>
+                          <Text style={styles.catName}>{c.name}</Text>
+                          <Text style={styles.catAmt}>{money(c.total)}</Text>
+                        </View>
+                        <View style={styles.track}>
+                          <View style={[styles.fill, { width: `${pct}%`, backgroundColor: c.color }]} />
+                        </View>
+                        <Text style={styles.pct}>{pct.toFixed(1)}%</Text>
+                      </View>
+                      <MaterialCommunityIcons name="chevron-right" size={22} color={colors.muted} />
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            )}
+          </>
         )}
       </ScrollView>
     </SafeAreaView>
@@ -143,7 +215,6 @@ function Legend({ color, label }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
-  title: { fontSize: 22, fontWeight: '700', color: colors.text, padding: 16, paddingBottom: 4 },
   monthBar: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 16, paddingVertical: 8,
@@ -179,4 +250,17 @@ const styles = StyleSheet.create({
   track: { height: 6, backgroundColor: colors.border, borderRadius: 3, marginTop: 6, overflow: 'hidden' },
   fill: { height: 6, borderRadius: 3 },
   pct: { fontSize: 11, color: colors.muted, marginTop: 3 },
+  detailHeader: {
+    flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8,
+  },
+  detailTitle: { fontSize: 18, fontWeight: '700', color: colors.text, marginLeft: 10 },
+  detailPeriod: { fontSize: 13, color: colors.muted, marginHorizontal: 16, marginBottom: 12 },
+  entryRow: {
+    flexDirection: 'row', alignItems: 'center', paddingVertical: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border,
+  },
+  entryInfo: { flex: 1, marginRight: 12 },
+  entryDate: { fontSize: 14, fontWeight: '600', color: colors.text },
+  entrySub: { fontSize: 12, color: colors.muted, marginTop: 3 },
+  entryAmount: { fontSize: 15, fontWeight: '700' },
 });

@@ -89,8 +89,16 @@ export default function AddTransactionScreen({ navigation, route }) {
   const accountLabel = type === 'transfer' ? 'From account' : type === 'income' ? 'Deposit to' : 'Paid from';
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView style={styles.container} contentContainerStyle={{ padding: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView
+      style={styles.keyboardAvoiding}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+      >
         <View style={styles.segment}>
           {TYPES.map((t) => (
             <TouchableOpacity
@@ -197,6 +205,7 @@ function AccountChips({ accounts, selected, onSelect }) {
 }
 
 const styles = StyleSheet.create({
+  keyboardAvoiding: { flex: 1 },
   container: { flex: 1, backgroundColor: colors.bg },
   segment: {
     flexDirection: 'row', backgroundColor: colors.border, borderRadius: 10, padding: 3,

@@ -211,6 +211,19 @@ export async function categoryTotals(type, from, to) {
   );
 }
 
+export async function categoryTransactions(categoryId, type, from, to) {
+  const db = await getDb();
+  return db.getAllAsync(
+    `SELECT t.*, a.name AS account_name
+     FROM transactions t
+     JOIN accounts a ON a.id = t.account_id
+     WHERE t.type = ? AND t.date >= ? AND t.date <= ?
+       AND ((? IS NULL AND t.category_id IS NULL) OR t.category_id = ?)
+     ORDER BY t.date DESC, t.id DESC`,
+    [type, from, to, categoryId, categoryId]
+  );
+}
+
 // Income and expense totals per month for the last `months` months ending at (year, month).
 export async function monthlyTotals(year, month, months) {
   const out = [];
