@@ -26,7 +26,6 @@ export default function CategoriesScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Categories</Text>
       <View style={styles.segment}>
         {['expense', 'income'].map((t) => (
           <TouchableOpacity key={t} style={[styles.segBtn, tab === t && styles.segOn]} onPress={() => setTab(t)}>
@@ -66,7 +65,6 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   list: { flex: 1 },
   listContent: { flexGrow: 1, paddingBottom: 100 },
-  title: { fontSize: 22, fontWeight: '700', color: colors.text, padding: 16, paddingBottom: 8 },
   segment: {
     flexDirection: 'row', backgroundColor: colors.border, borderRadius: 10, padding: 3,
     marginHorizontal: 12, marginBottom: 8,

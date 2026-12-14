@@ -81,7 +81,7 @@ export default function App() {
           <Stack.Screen name="AddAccount" component={AddAccountScreen} />
           <Stack.Screen name="AddCategory" component={AddCategoryScreen} />
           <Stack.Screen name="Reports" component={ReportsScreen} options={{ title: 'Reports' }} />
-          <Stack.Screen name="Categories" component={CategoriesScreen} options={{ title: '' }} />
+          <Stack.Screen name="Categories" component={CategoriesScreen} options={{ title: 'Categories' }} />
         </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaProvider>

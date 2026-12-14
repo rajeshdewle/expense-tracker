@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
-  Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text,
+  Alert, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text,
   TextInput, TouchableOpacity, View,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -31,6 +31,7 @@ export default function AddTransactionScreen({ navigation, route }) {
   const [note, setNote] = useState('');
   const [date, setDate] = useState(toYMD(new Date()));
   const [showPicker, setShowPicker] = useState(false);
+  const [openPicker, setOpenPicker] = useState(null);
   const scrollViewRef = useRef(null);
 
   useLayoutEffect(() => {
@@ -89,6 +90,11 @@ export default function AddTransactionScreen({ navigation, route }) {
 
   const accountLabel = type === 'transfer' ? 'From account' : type === 'income' ? 'Deposit to' : 'Paid from';
 
+  const togglePicker = (picker) => {
+    Keyboard.dismiss();
+    setOpenPicker((current) => (current === picker ? null : picker));
+  };
+
   return (
     <KeyboardAvoidingView
       style={styles.keyboardAvoiding}
@@ -107,7 +113,10 @@ export default function AddTransactionScreen({ navigation, route }) {
             <TouchableOpacity
               key={t.key}
               style={[styles.segBtn, type === t.key && { backgroundColor: typeColor(t.key) }]}
-              onPress={() => setType(t.key)}
+              onPress={() => {
+                setType(t.key);
+                setOpenPicker(null);
+              }}
             >
               <Text style={[styles.segText, type === t.key && { color: '#fff' }]}>{t.label}</Text>
             </TouchableOpacity>
@@ -139,36 +148,38 @@ export default function AddTransactionScreen({ navigation, route }) {
         />
 
         <Text style={styles.label}>{accountLabel}</Text>
-        <AccountChips accounts={accounts} selected={accountId} onSelect={setAccountId} />
+        <PickerField
+          icon={accountIcon(accounts.find((account) => account.id === accountId))}
+          value={accounts.find((account) => account.id === accountId)?.name}
+          placeholder="Select an account"
+          expanded={openPicker === 'account'}
+          onPress={() => togglePicker('account')}
+        />
 
         {type === 'transfer' && (
           <>
             <Text style={styles.label}>To account</Text>
-            <AccountChips accounts={accounts} selected={toAccountId} onSelect={setToAccountId} />
+            <PickerField
+              icon={accountIcon(accounts.find((account) => account.id === toAccountId))}
+              value={accounts.find((account) => account.id === toAccountId)?.name}
+              placeholder="Select an account"
+              expanded={openPicker === 'toAccount'}
+              onPress={() => togglePicker('toAccount')}
+            />
           </>
         )}
 
         {type !== 'transfer' && (
           <>
             <Text style={styles.label}>Category</Text>
-            <View style={styles.catGrid}>
-              {categories.map((c) => (
-                <TouchableOpacity
-                  key={c.id}
-                  style={[styles.catItem, categoryId === c.id && styles.catItemSelected]}
-                  onPress={() => setCategoryId(c.id)}
-                >
-                  <CategoryIcon name={c.icon} color={c.color} size={44} />
-                  <Text style={styles.catName} numberOfLines={1}>{c.name}</Text>
-                </TouchableOpacity>
-              ))}
-              <TouchableOpacity style={styles.catItem} onPress={() => navigation.navigate('AddCategory', { type })}>
-                <View style={styles.addCat}>
-                  <MaterialCommunityIcons name="plus" size={24} color={colors.muted} />
-                </View>
-                <Text style={styles.catName}>New</Text>
-              </TouchableOpacity>
-            </View>
+            <PickerField
+              icon="shape-outline"
+              value={categories.find((category) => category.id === categoryId)?.name}
+              placeholder="Select a category"
+              category={categories.find((category) => category.id === categoryId)}
+              expanded={openPicker === 'category'}
+              onPress={() => togglePicker('category')}
+            />
           </>
         )}
 
@@ -181,6 +192,60 @@ export default function AddTransactionScreen({ navigation, route }) {
           onFocus={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
         />
 
+        {openPicker && (
+          <View
+            style={styles.selectionList}
+            onLayout={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
+          >
+            {openPicker === 'account' && (
+              <AccountChips
+                accounts={accounts}
+                selected={accountId}
+                onSelect={(id) => {
+                  setAccountId(id);
+                  setOpenPicker(null);
+                }}
+              />
+            )}
+            {openPicker === 'toAccount' && (
+              <AccountChips
+                accounts={accounts.filter((account) => account.id !== accountId)}
+                selected={toAccountId}
+                onSelect={(id) => {
+                  setToAccountId(id);
+                  setOpenPicker(null);
+                }}
+              />
+            )}
+            {openPicker === 'category' && (
+              <View style={styles.catGrid}>
+                {categories.map((category) => (
+                  <TouchableOpacity
+                    key={category.id}
+                    style={[styles.catItem, categoryId === category.id && styles.catItemSelected]}
+                    onPress={() => {
+                      setCategoryId(category.id);
+                      setOpenPicker(null);
+                    }}
+                  >
+                    <CategoryIcon name={category.icon} color={category.color} size={44} />
+                    <Text style={styles.catName} numberOfLines={1}>{category.name}</Text>
+                  </TouchableOpacity>
+                ))}
+                <TouchableOpacity
+                  style={styles.catItem}
+                  onPress={() => navigation.navigate('AddCategory', { type })}
+                >
+                  <View style={styles.addCat}>
+                    <MaterialCommunityIcons name="plus" size={24} color={colors.muted} />
+                  </View>
+                  <Text style={styles.catName}>New</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
+        )}
+
         <TouchableOpacity style={[styles.save, { backgroundColor: typeColor(type) }]} onPress={onSave}>
           <Text style={styles.saveText}>{editId ? 'Update' : 'Save'}</Text>
         </TouchableOpacity>
@@ -189,17 +254,47 @@ export default function AddTransactionScreen({ navigation, route }) {
   );
 }
 
+function accountIcon(account) {
+  if (!account) return 'wallet';
+  return account.type === 'credit_card' ? 'credit-card' : account.type === 'bank' ? 'bank' : 'wallet';
+}
+
+function PickerField({ icon, value, placeholder, category, expanded, onPress }) {
+  return (
+    <TouchableOpacity
+      style={[styles.input, styles.pickerField]}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ expanded }}
+    >
+      {category ? (
+        <CategoryIcon name={category.icon} color={category.color} size={22} />
+      ) : (
+        <MaterialCommunityIcons name={icon} size={20} color={colors.muted} />
+      )}
+      <Text style={[styles.pickerValue, !value && styles.pickerPlaceholder]} numberOfLines={1}>
+        {value || placeholder}
+      </Text>
+      <MaterialCommunityIcons
+        name={expanded ? 'chevron-up' : 'chevron-down'}
+        size={22}
+        color={colors.muted}
+      />
+    </TouchableOpacity>
+  );
+}
+
 function AccountChips({ accounts, selected, onSelect }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+    <View style={styles.accountList}>
       {accounts.map((a) => (
         <TouchableOpacity
           key={a.id}
-          style={[styles.chip, selected === a.id && styles.chipSelected]}
+          style={[styles.chip, selected === a.id && styles.chipSelected, styles.accountOption]}
           onPress={() => onSelect(a.id)}
         >
           <MaterialCommunityIcons
-            name={a.type === 'credit_card' ? 'credit-card' : a.type === 'bank' ? 'bank' : 'wallet'}
+            name={accountIcon(a)}
             size={16}
             color={selected === a.id ? '#fff' : colors.muted}
           />
@@ -209,7 +304,7 @@ function AccountChips({ accounts, selected, onSelect }) {
           <Text style={[styles.chipBal, selected === a.id && { color: '#fff' }]}>{money(a.balance)}</Text>
         </TouchableOpacity>
       ))}
-    </ScrollView>
+    </View>
   );
 }
 
@@ -227,6 +322,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card, borderRadius: 10, padding: 14, fontSize: 16,
     borderWidth: 1, borderColor: colors.border,
   },
+  pickerField: { flexDirection: 'row', alignItems: 'center', minHeight: 52 },
+  pickerValue: { flex: 1, marginLeft: 10, fontSize: 16, color: colors.text },
+  pickerPlaceholder: { color: colors.muted },
+  selectionList: { marginTop: 12 },
+  accountList: { flexDirection: 'row', flexWrap: 'wrap' },
+  accountOption: { marginBottom: 8 },
   amountInput: { fontSize: 28, fontWeight: '700' },
   chip: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderRadius: 20,
