@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="wallet" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#18b98b"/>
+      <stop offset="1" stop-color="#087955"/>
+    </linearGradient>
+    <linearGradient id="flap" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2bd0a0"/>
+      <stop offset="1" stop-color="#14a87d"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#27d0a1"/>
+      <stop offset="1" stop-color="#16a980"/>
+    </linearGradient>
+    <linearGradient id="coin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd42c"/>
+      <stop offset="1" stop-color="#f6a900"/>
+    </linearGradient>
+  </defs>
+  <path d="M288 495V407c0-14 11-25 25-25h53v151h-78z" fill="#087753"/>
+  <path d="M288 407h78v126h-78z" fill="url(#bar)"/>
+  <path d="M374 447V325c0-7 6-13 13-13h75v220h-88z" fill="#087753"/>
+  <path d="M374 325h88v135l-88 65z" fill="url(#bar)"/>
+  <path d="M471 433V280c0-8 6-14 14-14h73v281h-87z" fill="#087753"/>
+  <path d="M471 280l87-35v216l-87 69z" fill="url(#bar)"/>
+  <circle cx="578" cy="447" r="79" fill="#101b38"/>
+  <circle cx="578" cy="447" r="64" fill="url(#coin)"/>
+  <circle cx="578" cy="447" r="49" fill="#ffc21b"/>
+  <path d="M578 398v98m-20-77h25a17 17 0 0 1 0 34h-12a17 17 0 0 0 0 34h27"
+    fill="none" stroke="#e99a00" stroke-width="9" stroke-linecap="round"/>
+  <path d="M218 468h542c28 0 50 22 50 50v208c0 27-22 49-50 49H232c-28 0-51-23-51-51V507c0-22 17-39 37-39z"
+    fill="#087653"/>
+  <path d="M218 510h-11c-27 0-48 18-48 42s21 42 48 42h71"
+    fill="none" stroke="#23c99a" stroke-width="18" stroke-linecap="round"/>
+  <path d="M181 511h580c17 0 30 14 30 31v184c0 27-22 49-49 49H232c-28 0-50-22-50-50V511z"
+    fill="url(#wallet)"/>
+  <path d="M182 512h579c18 0 31 16 31 33v4L500 705 182 543z" fill="url(#flap)"/>
+  <path d="M500 705l292-156v177c0 27-22 49-49 49H232c-28 0-49-22-49-49V543z"
+    fill="#087653" opacity="0.74"/>
+  <path d="M676 580h115c17 0 30 14 30 31v37c0 17-13 31-30 31h-89c-32 0-57-22-57-50s14-49 31-49z"
+    fill="#1bc394"/>
+  <circle cx="700" cy="629" r="18" fill="#0b8d68"/>
+</svg>
