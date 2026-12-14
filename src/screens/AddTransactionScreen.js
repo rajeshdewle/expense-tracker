@@ -91,7 +91,7 @@ export default function AddTransactionScreen({ navigation, route }) {
   return (
     <KeyboardAvoidingView
       style={styles.keyboardAvoiding}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView
         style={styles.container}
@@ -110,6 +110,21 @@ export default function AddTransactionScreen({ navigation, route }) {
             </TouchableOpacity>
           ))}
         </View>
+
+        <Text style={styles.label}>Date</Text>
+        <TouchableOpacity style={styles.input} onPress={() => setShowPicker(true)}>
+          <Text style={{ fontSize: 16, color: colors.text }}>{date}</Text>
+        </TouchableOpacity>
+        {showPicker && (
+          <DateTimePicker
+            value={fromYMD(date)}
+            mode="date"
+            onChange={(event, selected) => {
+              setShowPicker(Platform.OS === 'ios');
+              if (event.type !== 'dismissed' && selected) setDate(toYMD(selected));
+            }}
+          />
+        )}
 
         <Text style={styles.label}>Amount</Text>
         <TextInput
@@ -152,21 +167,6 @@ export default function AddTransactionScreen({ navigation, route }) {
               </TouchableOpacity>
             </View>
           </>
-        )}
-
-        <Text style={styles.label}>Date</Text>
-        <TouchableOpacity style={styles.input} onPress={() => setShowPicker(true)}>
-          <Text style={{ fontSize: 16, color: colors.text }}>{date}</Text>
-        </TouchableOpacity>
-        {showPicker && (
-          <DateTimePicker
-            value={fromYMD(date)}
-            mode="date"
-            onChange={(event, selected) => {
-              setShowPicker(Platform.OS === 'ios');
-              if (event.type !== 'dismissed' && selected) setDate(toYMD(selected));
-            }}
-          />
         )}
 
         <Text style={styles.label}>Note (optional)</Text>

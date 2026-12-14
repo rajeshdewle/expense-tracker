@@ -12,6 +12,7 @@
     "android": {
       "package": "com.rajeshdewle.expensetracker",
       "versionCode": 1,
+      "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "backgroundColor": "#172547",
         "foregroundImage": "./assets/android-icon-foreground.png",

@@ -1,8 +1,9 @@
-import React, { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  BackHandler, ScrollView, StyleSheet, Text, TouchableOpacity, View,
+} from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../theme';
 import { dayLabel, money, monthLabel, monthRange } from '../format';
 import { CategoryIcon } from '../icons';
@@ -22,6 +23,15 @@ export default function ReportsScreen() {
   const [categoryEntries, setCategoryEntries] = useState([]);
   const [loadingEntries, setLoadingEntries] = useState(false);
   const [entriesError, setEntriesError] = useState(false);
+
+  useEffect(() => {
+    if (!selectedCategory) return undefined;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      setSelectedCategory(null);
+      return true;
+    });
+    return () => subscription.remove();
+  }, [selectedCategory]);
 
   const load = useCallback(async () => {
     const { from, to } = monthRange(year, month);
@@ -67,7 +77,7 @@ export default function ReportsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <View style={styles.container}>
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
         {selectedCategory ? (
           <>
@@ -191,7 +201,7 @@ export default function ReportsScreen() {
           </>
         )}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
