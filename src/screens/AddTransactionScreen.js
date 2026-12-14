@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text,
   TextInput, TouchableOpacity, View,
@@ -31,6 +31,7 @@ export default function AddTransactionScreen({ navigation, route }) {
   const [note, setNote] = useState('');
   const [date, setDate] = useState(toYMD(new Date()));
   const [showPicker, setShowPicker] = useState(false);
+  const scrollViewRef = useRef(null);
 
   useLayoutEffect(() => {
     navigation.setOptions({ title: editId ? 'Edit entry' : 'Add entry' });
@@ -94,10 +95,12 @@ export default function AddTransactionScreen({ navigation, route }) {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView
+        ref={scrollViewRef}
         style={styles.container}
-        contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+        contentContainerStyle={styles.formContent}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+        automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
       >
         <View style={styles.segment}>
           {TYPES.map((t) => (
@@ -170,7 +173,13 @@ export default function AddTransactionScreen({ navigation, route }) {
         )}
 
         <Text style={styles.label}>Note (optional)</Text>
-        <TextInput style={styles.input} value={note} onChangeText={setNote} placeholder="e.g. Lunch with friends" />
+        <TextInput
+          style={styles.input}
+          value={note}
+          onChangeText={setNote}
+          placeholder="e.g. Lunch with friends"
+          onFocus={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
+        />
 
         <TouchableOpacity style={[styles.save, { backgroundColor: typeColor(type) }]} onPress={onSave}>
           <Text style={styles.saveText}>{editId ? 'Update' : 'Save'}</Text>
@@ -207,6 +216,7 @@ function AccountChips({ accounts, selected, onSelect }) {
 const styles = StyleSheet.create({
   keyboardAvoiding: { flex: 1 },
   container: { flex: 1, backgroundColor: colors.bg },
+  formContent: { flexGrow: 1, padding: 16, paddingBottom: 40 },
   segment: {
     flexDirection: 'row', backgroundColor: colors.border, borderRadius: 10, padding: 3,
   },

@@ -2,7 +2,6 @@ import React, { useCallback, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../theme';
 import { CategoryIcon } from '../icons';
 import { deleteCategory, listCategories } from '../db';
@@ -26,7 +25,7 @@ export default function CategoriesScreen({ navigation }) {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <View style={styles.container}>
       <Text style={styles.title}>Categories</Text>
       <View style={styles.segment}>
         {['expense', 'income'].map((t) => (
@@ -36,7 +35,11 @@ export default function CategoriesScreen({ navigation }) {
         ))}
       </View>
 
-      <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
+      <ScrollView
+        style={styles.list}
+        contentContainerStyle={styles.listContent}
+        keyboardShouldPersistTaps="handled"
+      >
         {categories.map((c) => (
           <TouchableOpacity
             key={c.id}
@@ -55,12 +58,14 @@ export default function CategoriesScreen({ navigation }) {
       <TouchableOpacity style={styles.fab} onPress={() => navigation.navigate('AddCategory', { type: tab })}>
         <MaterialCommunityIcons name="plus" size={30} color="#fff" />
       </TouchableOpacity>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
+  list: { flex: 1 },
+  listContent: { flexGrow: 1, paddingBottom: 100 },
   title: { fontSize: 22, fontWeight: '700', color: colors.text, padding: 16, paddingBottom: 8 },
   segment: {
     flexDirection: 'row', backgroundColor: colors.border, borderRadius: 10, padding: 3,
