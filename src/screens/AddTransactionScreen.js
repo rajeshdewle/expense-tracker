@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
-  Alert, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text,
-  TextInput, TouchableOpacity, View,
+  Alert, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView,
+  StyleSheet, Text, TextInput, TouchableOpacity, View,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -192,64 +192,109 @@ export default function AddTransactionScreen({ navigation, route }) {
           onFocus={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
         />
 
-        {openPicker && (
-          <View
-            style={styles.selectionList}
-            onLayout={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
-          >
-            {openPicker === 'account' && (
-              <AccountChips
-                accounts={accounts}
-                selected={accountId}
-                onSelect={(id) => {
-                  setAccountId(id);
-                  setOpenPicker(null);
-                }}
-              />
-            )}
-            {openPicker === 'toAccount' && (
-              <AccountChips
-                accounts={accounts.filter((account) => account.id !== accountId)}
-                selected={toAccountId}
-                onSelect={(id) => {
-                  setToAccountId(id);
-                  setOpenPicker(null);
-                }}
-              />
-            )}
-            {openPicker === 'category' && (
-              <View style={styles.catGrid}>
-                {categories.map((category) => (
-                  <TouchableOpacity
-                    key={category.id}
-                    style={[styles.catItem, categoryId === category.id && styles.catItemSelected]}
-                    onPress={() => {
-                      setCategoryId(category.id);
-                      setOpenPicker(null);
-                    }}
-                  >
-                    <CategoryIcon name={category.icon} color={category.color} size={44} />
-                    <Text style={styles.catName} numberOfLines={1}>{category.name}</Text>
-                  </TouchableOpacity>
-                ))}
-                <TouchableOpacity
-                  style={styles.catItem}
-                  onPress={() => navigation.navigate('AddCategory', { type })}
-                >
-                  <View style={styles.addCat}>
-                    <MaterialCommunityIcons name="plus" size={24} color={colors.muted} />
-                  </View>
-                  <Text style={styles.catName}>New</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-          </View>
-        )}
-
         <TouchableOpacity style={[styles.save, { backgroundColor: typeColor(type) }]} onPress={onSave}>
           <Text style={styles.saveText}>{editId ? 'Update' : 'Save'}</Text>
         </TouchableOpacity>
       </ScrollView>
+
+      <Modal
+        visible={openPicker !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setOpenPicker(null)}
+      >
+        <Pressable style={styles.modalBackdrop} onPress={() => setOpenPicker(null)}>
+          <Pressable style={styles.modalCard} onPress={() => {}}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>
+                {openPicker === 'category'
+                  ? 'Select category'
+                  : openPicker === 'toAccount'
+                    ? 'To account'
+                    : accountLabel}
+              </Text>
+              <TouchableOpacity
+                onPress={() => setOpenPicker(null)}
+                accessibilityRole="button"
+                accessibilityLabel="Close picker"
+                hitSlop={8}
+              >
+                <MaterialCommunityIcons name="close" size={24} color={colors.muted} />
+              </TouchableOpacity>
+            </View>
+            <ScrollView style={styles.modalOptions} keyboardShouldPersistTaps="handled">
+              {(openPicker === 'account' || openPicker === 'toAccount') && (
+                (openPicker === 'toAccount'
+                  ? accounts.filter((account) => account.id !== accountId)
+                  : accounts
+                ).map((account) => {
+                  const selected = openPicker === 'toAccount'
+                    ? toAccountId === account.id
+                    : accountId === account.id;
+                  return (
+                    <TouchableOpacity
+                      key={account.id}
+                      style={styles.modalOption}
+                      onPress={() => {
+                        if (openPicker === 'toAccount') setToAccountId(account.id);
+                        else setAccountId(account.id);
+                        setOpenPicker(null);
+                      }}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected }}
+                    >
+                      <MaterialCommunityIcons
+                        name={accountIcon(account)}
+                        size={22}
+                        color={selected ? colors.primary : colors.muted}
+                      />
+                      <Text style={styles.modalOptionName}>{account.name}</Text>
+                      <Text style={styles.modalOptionDetail}>{money(account.balance)}</Text>
+                      {selected && (
+                        <MaterialCommunityIcons name="check" size={20} color={colors.primary} />
+                      )}
+                    </TouchableOpacity>
+                  );
+                })
+              )}
+              {openPicker === 'category' && categories.map((category) => {
+                const selected = categoryId === category.id;
+                return (
+                  <TouchableOpacity
+                    key={category.id}
+                    style={styles.modalOption}
+                    onPress={() => {
+                      setCategoryId(category.id);
+                      setOpenPicker(null);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                  >
+                    <CategoryIcon name={category.icon} color={category.color} size={24} />
+                    <Text style={styles.modalOptionName}>{category.name}</Text>
+                    {selected && (
+                      <MaterialCommunityIcons name="check" size={20} color={colors.primary} />
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+              {openPicker === 'category' && (
+                <TouchableOpacity
+                  style={styles.modalOption}
+                  onPress={() => {
+                    setOpenPicker(null);
+                    navigation.navigate('AddCategory', { type });
+                  }}
+                  accessibilityRole="button"
+                >
+                  <MaterialCommunityIcons name="plus" size={24} color={colors.muted} />
+                  <Text style={styles.modalOptionName}>New category</Text>
+                </TouchableOpacity>
+              )}
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </KeyboardAvoidingView>
   );
 }
@@ -284,30 +329,6 @@ function PickerField({ icon, value, placeholder, category, expanded, onPress }) 
   );
 }
 
-function AccountChips({ accounts, selected, onSelect }) {
-  return (
-    <View style={styles.accountList}>
-      {accounts.map((a) => (
-        <TouchableOpacity
-          key={a.id}
-          style={[styles.chip, selected === a.id && styles.chipSelected, styles.accountOption]}
-          onPress={() => onSelect(a.id)}
-        >
-          <MaterialCommunityIcons
-            name={accountIcon(a)}
-            size={16}
-            color={selected === a.id ? '#fff' : colors.muted}
-          />
-          <Text style={[styles.chipText, selected === a.id && { color: '#fff' }]}>
-            {a.name}
-          </Text>
-          <Text style={[styles.chipBal, selected === a.id && { color: '#fff' }]}>{money(a.balance)}</Text>
-        </TouchableOpacity>
-      ))}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   keyboardAvoiding: { flex: 1 },
   container: { flex: 1, backgroundColor: colors.bg },
@@ -325,28 +346,26 @@ const styles = StyleSheet.create({
   pickerField: { flexDirection: 'row', alignItems: 'center', minHeight: 52 },
   pickerValue: { flex: 1, marginLeft: 10, fontSize: 16, color: colors.text },
   pickerPlaceholder: { color: colors.muted },
-  selectionList: { marginTop: 12 },
-  accountList: { flexDirection: 'row', flexWrap: 'wrap' },
-  accountOption: { marginBottom: 8 },
+  modalBackdrop: {
+    flex: 1, justifyContent: 'center', padding: 24, backgroundColor: 'rgba(0, 0, 0, 0.45)',
+  },
+  modalCard: {
+    maxHeight: '75%', backgroundColor: colors.bg, borderRadius: 16, padding: 16,
+    elevation: 8,
+  },
+  modalHeader: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border,
+  },
+  modalTitle: { fontSize: 18, fontWeight: '700', color: colors.text },
+  modalOptions: { flexGrow: 0 },
+  modalOption: {
+    minHeight: 52, flexDirection: 'row', alignItems: 'center', paddingVertical: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border,
+  },
+  modalOptionName: { flex: 1, marginLeft: 12, fontSize: 15, color: colors.text },
+  modalOptionDetail: { marginRight: 10, fontSize: 13, color: colors.muted },
   amountInput: { fontSize: 28, fontWeight: '700' },
-  chip: {
-    flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderRadius: 20,
-    paddingHorizontal: 14, paddingVertical: 10, marginRight: 8, borderWidth: 1, borderColor: colors.border,
-  },
-  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { marginLeft: 6, fontWeight: '600', color: colors.text },
-  chipBal: { marginLeft: 8, fontSize: 12, color: colors.muted },
-  catGrid: { flexDirection: 'row', flexWrap: 'wrap' },
-  catItem: {
-    width: '25%', alignItems: 'center', paddingVertical: 8, borderRadius: 10,
-    borderWidth: 2, borderColor: 'transparent',
-  },
-  catItemSelected: { borderColor: colors.primary, backgroundColor: '#EFF6FF' },
-  catName: { fontSize: 11, marginTop: 4, color: colors.text },
-  addCat: {
-    width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed',
-    borderColor: colors.muted, alignItems: 'center', justifyContent: 'center',
-  },
   save: { marginTop: 28, padding: 16, borderRadius: 12, alignItems: 'center' },
   saveText: { color: '#fff', fontSize: 16, fontWeight: '700' },
 });
