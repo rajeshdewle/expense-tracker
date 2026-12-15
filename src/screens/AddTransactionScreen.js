@@ -104,12 +104,11 @@ export default function AddTransactionScreen({ navigation, route }) {
   };
 
   const accountLabel = type === 'transfer' ? 'From account' : type === 'income' ? 'Deposit to' : 'Paid from';
+  const descriptionQuery = note.trim().toLocaleLowerCase();
   const descriptionSuggestions = previousDescriptions
-    .filter((description) => {
-      const trimmed = note.trim().toLocaleLowerCase();
-      const candidate = description.toLocaleLowerCase();
-      return trimmed ? candidate.startsWith(trimmed) && candidate !== trimmed : true;
-    })
+    .filter((description) => descriptionQuery.length >= 2
+      && description.toLocaleLowerCase().startsWith(descriptionQuery)
+      && description.toLocaleLowerCase() !== descriptionQuery)
     .slice(0, 5);
 
   const togglePicker = (picker) => {
