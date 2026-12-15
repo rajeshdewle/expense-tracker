@@ -75,6 +75,7 @@ export default function AddTransactionScreen({ navigation, route }) {
   const onSave = async () => {
     const value = parseFloat(amount);
     if (!value || value <= 0) return Alert.alert('Enter a valid amount');
+    if (!note.trim()) return Alert.alert('Enter a description');
     if (!accountId) return Alert.alert('Select an account');
     if (type === 'transfer') {
       if (!toAccountId) return Alert.alert('Select the account to transfer to');
@@ -183,12 +184,13 @@ export default function AddTransactionScreen({ navigation, route }) {
           </>
         )}
 
-        <Text style={styles.label}>Note (optional)</Text>
+        <Text style={styles.label}>Description</Text>
         <TextInput
           style={styles.input}
           value={note}
           onChangeText={setNote}
           placeholder="e.g. Lunch with friends"
+          returnKeyType="done"
           onFocus={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
         />
 

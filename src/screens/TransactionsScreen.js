@@ -1,6 +1,6 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
-  Alert, SectionList, StyleSheet, Text, TouchableOpacity, View,
+  Alert, SectionList, StyleSheet, Text, TextInput, TouchableOpacity, View,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -16,10 +16,12 @@ export default function TransactionsScreen({ navigation }) {
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth());
-  const [sections, setSections] = useState([]);
   const [summary, setSummary] = useState({ income: 0, expense: 0 });
   const [totalBalance, setTotalBalance] = useState(0);
   const [hasAccounts, setHasAccounts] = useState(true);
+  const [transactions, setTransactions] = useState([]);
+  const [searchVisible, setSearchVisible] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const load = useCallback(async () => {
     const { from, to } = monthRange(year, month);
@@ -28,21 +30,25 @@ export default function TransactionsScreen({ navigation }) {
       periodSummary(from, to),
       listAccounts(),
     ]);
-    const groups = {};
-    for (const t of txs) {
-      (groups[t.date] = groups[t.date] || []).push(t);
-    }
-    setSections(
-      Object.keys(groups)
-        .sort()
-        .reverse()
-        .map((d) => ({ title: d, data: groups[d] }))
-    );
+    setTransactions(txs);
     setSummary(sum);
     setHasAccounts(accounts.length > 0);
     // Net worth style total: sum of all account balances (credit cards are negative).
     setTotalBalance(accounts.reduce((s, a) => s + a.balance, 0));
   }, [year, month]);
+
+  const sections = useMemo(() => {
+    const query = searchQuery.trim().toLocaleLowerCase();
+    const groups = {};
+    for (const t of transactions) {
+      if (query && !(t.note || '').toLocaleLowerCase().includes(query)) continue;
+      (groups[t.date] = groups[t.date] || []).push(t);
+    }
+    return Object.keys(groups)
+      .sort()
+      .reverse()
+      .map((d) => ({ title: d, data: groups[d] }));
+  }, [transactions, searchQuery]);
 
   useFocusEffect(
     useCallback(() => {
@@ -121,7 +127,47 @@ export default function TransactionsScreen({ navigation }) {
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
         <Text style={styles.title}>Transactions</Text>
+        <TouchableOpacity
+          style={styles.searchButton}
+          onPress={() => {
+            if (searchVisible) setSearchQuery('');
+            setSearchVisible((visible) => !visible);
+          }}
+          accessibilityRole="button"
+          accessibilityLabel={searchVisible ? 'Close description search' : 'Search by description'}
+        >
+          <MaterialCommunityIcons
+            name={searchVisible ? 'close' : 'magnify'}
+            size={24}
+            color={colors.text}
+          />
+        </TouchableOpacity>
       </View>
+
+      {searchVisible && (
+        <View style={styles.searchField}>
+          <MaterialCommunityIcons name="magnify" size={20} color={colors.muted} />
+          <TextInput
+            style={styles.searchInput}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder="Search descriptions this month"
+            placeholderTextColor={colors.muted}
+            returnKeyType="search"
+            autoFocus
+            accessibilityLabel="Search transactions by description"
+          />
+          {!!searchQuery && (
+            <TouchableOpacity
+              onPress={() => setSearchQuery('')}
+              accessibilityRole="button"
+              accessibilityLabel="Clear description search"
+            >
+              <MaterialCommunityIcons name="close-circle" size={20} color={colors.muted} />
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
 
       <View style={styles.monthBar}>
         <TouchableOpacity onPress={() => shiftMonth(-1)} hitSlop={12}>
@@ -149,7 +195,9 @@ export default function TransactionsScreen({ navigation }) {
         contentContainerStyle={{ paddingBottom: 100 }}
         ListEmptyComponent={
           <Text style={styles.empty}>
-            No entries this month.{'\n'}Tap + to add your first income, expense or transfer.
+            {searchQuery.trim()
+              ? 'No entries match this description this month.'
+              : 'No entries this month.\nTap + to add your first income, expense or transfer.'}
           </Text>
         }
       />
@@ -174,8 +222,18 @@ function SummaryBox({ label, value, color }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
-  header: { paddingHorizontal: 16, paddingTop: 8 },
+  header: {
+    paddingHorizontal: 16, paddingTop: 8, flexDirection: 'row',
+    alignItems: 'center', justifyContent: 'space-between',
+  },
   title: { fontSize: 22, fontWeight: '700', color: colors.text },
+  searchButton: { padding: 6 },
+  searchField: {
+    flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card,
+    marginHorizontal: 12, marginTop: 8, paddingHorizontal: 12, borderRadius: 10,
+    borderWidth: 1, borderColor: colors.border,
+  },
+  searchInput: { flex: 1, paddingVertical: 11, paddingHorizontal: 8, color: colors.text, fontSize: 15 },
   monthBar: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 16, paddingVertical: 10,
