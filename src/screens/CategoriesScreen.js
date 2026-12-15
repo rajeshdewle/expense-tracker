@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
   listContent: { flexGrow: 1, paddingBottom: 100 },
   segment: {
     flexDirection: 'row', backgroundColor: colors.border, borderRadius: 10, padding: 3,
-    marginHorizontal: 12, marginBottom: 8,
+    marginHorizontal: 12, marginVertical: 16,
   },
   segBtn: { flex: 1, paddingVertical: 10, borderRadius: 8, alignItems: 'center' },
   segOn: { backgroundColor: colors.primary },

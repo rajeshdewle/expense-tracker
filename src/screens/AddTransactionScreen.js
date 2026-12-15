@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
   },
   modalOptionName: { flex: 1, marginLeft: 12, fontSize: 15, color: colors.text },
   modalOptionDetail: { marginRight: 10, fontSize: 13, color: colors.muted },
-  amountInput: { fontSize: 28, fontWeight: '700' },
+  amountInput: { fontSize: 16, fontWeight: '700' },
   save: { marginTop: 28, padding: 16, borderRadius: 12, alignItems: 'center' },
   saveText: { color: '#fff', fontSize: 16, fontWeight: '700' },
 });
