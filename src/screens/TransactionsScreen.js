@@ -108,11 +108,11 @@ export default function TransactionsScreen({ navigation }) {
         )}
         <View style={styles.rowMid}>
           <Text style={styles.rowTitle} numberOfLines={1}>
-            {isTransfer ? 'Transfer' : t.category_name || 'Uncategorized'}
+            {t.note || (isTransfer ? 'Transfer' : t.category_name || 'Uncategorized')}
           </Text>
           <Text style={styles.rowSub} numberOfLines={1}>
-            {isTransfer ? `${t.account_name} → ${t.to_account_name}` : t.account_name}
-            {t.note ? `  •  ${t.note}` : ''}
+            {isTransfer ? `${t.account_name} → ${t.to_account_name}` : t.category_name || 'Uncategorized'}
+            {`  •  ${t.account_name}`}
           </Text>
         </View>
         <Text style={[styles.amount, { color: typeColor(t.type) }]}>

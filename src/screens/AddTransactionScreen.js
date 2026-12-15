@@ -10,7 +10,7 @@ import { colors, typeColor } from '../theme';
 import { fromYMD, money, toYMD } from '../format';
 import { CategoryIcon } from '../icons';
 import {
-  getTransaction, listAccounts, listCategories, saveTransaction,
+  getTransaction, listAccounts, listCategories, listTransactionDescriptions, saveTransaction,
 } from '../db';
 
 const TYPES = [
@@ -29,6 +29,8 @@ export default function AddTransactionScreen({ navigation, route }) {
   const [toAccountId, setToAccountId] = useState(null);
   const [categoryId, setCategoryId] = useState(null);
   const [note, setNote] = useState('');
+  const [previousDescriptions, setPreviousDescriptions] = useState([]);
+  const [showDescriptionSuggestions, setShowDescriptionSuggestions] = useState(false);
   const [date, setDate] = useState(toYMD(new Date()));
   const [showPicker, setShowPicker] = useState(false);
   const [openPicker, setOpenPicker] = useState(null);
@@ -60,6 +62,18 @@ export default function AddTransactionScreen({ navigation, route }) {
     })();
   }, [editId]);
 
+  useEffect(() => {
+    let active = true;
+    listTransactionDescriptions().then((rows) => {
+      if (active) setPreviousDescriptions(rows.map((row) => row.note));
+    }).catch(() => {
+      Alert.alert('Could not load description suggestions');
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Reload categories whenever this screen is focused and when the type changes.
   const loadCategories = useCallback(async () => {
     if (type === 'transfer') {
@@ -90,6 +104,13 @@ export default function AddTransactionScreen({ navigation, route }) {
   };
 
   const accountLabel = type === 'transfer' ? 'From account' : type === 'income' ? 'Deposit to' : 'Paid from';
+  const descriptionSuggestions = previousDescriptions
+    .filter((description) => {
+      const trimmed = note.trim().toLocaleLowerCase();
+      const candidate = description.toLocaleLowerCase();
+      return trimmed ? candidate.startsWith(trimmed) && candidate !== trimmed : true;
+    })
+    .slice(0, 5);
 
   const togglePicker = (picker) => {
     Keyboard.dismiss();
@@ -148,6 +169,39 @@ export default function AddTransactionScreen({ navigation, route }) {
           keyboardType="decimal-pad"
         />
 
+        <Text style={styles.label}>Description</Text>
+        <TextInput
+          style={styles.input}
+          value={note}
+          onChangeText={setNote}
+          placeholder="e.g. Lunch with friends"
+          returnKeyType="done"
+          onFocus={() => {
+            setShowDescriptionSuggestions(true);
+            scrollViewRef.current?.scrollToEnd({ animated: true });
+          }}
+          onSubmitEditing={() => setShowDescriptionSuggestions(false)}
+        />
+        {showDescriptionSuggestions && descriptionSuggestions.length > 0 && (
+          <View style={styles.suggestions}>
+            {descriptionSuggestions.map((description) => (
+              <TouchableOpacity
+                key={description.toLocaleLowerCase()}
+                style={styles.suggestion}
+                onPress={() => {
+                  setNote(description);
+                  setShowDescriptionSuggestions(false);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={`Use description ${description}`}
+              >
+                <MaterialCommunityIcons name="history" size={18} color={colors.muted} />
+                <Text style={styles.suggestionText} numberOfLines={1}>{description}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
+
         <Text style={styles.label}>{accountLabel}</Text>
         <PickerField
           icon={accountIcon(accounts.find((account) => account.id === accountId))}
@@ -183,16 +237,6 @@ export default function AddTransactionScreen({ navigation, route }) {
             />
           </>
         )}
-
-        <Text style={styles.label}>Description</Text>
-        <TextInput
-          style={styles.input}
-          value={note}
-          onChangeText={setNote}
-          placeholder="e.g. Lunch with friends"
-          returnKeyType="done"
-          onFocus={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
-        />
 
         <TouchableOpacity style={[styles.save, { backgroundColor: typeColor(type) }]} onPress={onSave}>
           <Text style={styles.saveText}>{editId ? 'Update' : 'Save'}</Text>
@@ -348,6 +392,16 @@ const styles = StyleSheet.create({
   pickerField: { flexDirection: 'row', alignItems: 'center', minHeight: 52 },
   pickerValue: { flex: 1, marginLeft: 10, fontSize: 16, color: colors.text },
   pickerPlaceholder: { color: colors.muted },
+  suggestions: {
+    backgroundColor: colors.card, borderRadius: 10, marginTop: 6,
+    borderWidth: 1, borderColor: colors.border, overflow: 'hidden',
+  },
+  suggestion: {
+    flexDirection: 'row', alignItems: 'center', minHeight: 44,
+    paddingHorizontal: 12, borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+  },
+  suggestionText: { flex: 1, marginLeft: 10, color: colors.text, fontSize: 14 },
   modalBackdrop: {
     flex: 1, justifyContent: 'center', padding: 24, backgroundColor: 'rgba(0, 0, 0, 0.45)',
   },

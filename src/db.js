@@ -164,6 +164,18 @@ export async function listTransactions(from, to) {
   );
 }
 
+export async function listTransactionDescriptions() {
+  const db = await getDb();
+  return db.getAllAsync(
+    `SELECT note
+     FROM transactions
+     WHERE TRIM(note) <> ''
+     GROUP BY LOWER(TRIM(note))
+     ORDER BY MAX(created_at) DESC
+     LIMIT 30`
+  );
+}
+
 export async function getTransaction(id) {
   const db = await getDb();
   return db.getFirstAsync('SELECT * FROM transactions WHERE id = ?', [id]);
