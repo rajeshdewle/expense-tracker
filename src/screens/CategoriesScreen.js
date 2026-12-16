@@ -1,12 +1,14 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { colors } from '../theme';
+import { useTheme } from '../theme';
 import { CategoryIcon } from '../icons';
 import { deleteCategory, listCategories } from '../db';
 
 export default function CategoriesScreen({ navigation }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [tab, setTab] = useState('expense');
   const [categories, setCategories] = useState([]);
 
@@ -61,7 +63,8 @@ export default function CategoriesScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors) {
+  return StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   list: { flex: 1 },
   listContent: { flexGrow: 1, paddingBottom: 100 },
@@ -82,4 +85,5 @@ const styles = StyleSheet.create({
     position: 'absolute', right: 20, bottom: 24, width: 58, height: 58, borderRadius: 29,
     backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', elevation: 6,
   },
-});
+  });
+}

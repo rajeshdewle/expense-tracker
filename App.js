@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, Text, useColorScheme, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { NavigationContainer } from '@react-navigation/native';
+import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-import { getDb } from './src/db';
-import { colors } from './src/theme';
+import { getDb, getThemePreference } from './src/db';
+import { ThemeProvider, useTheme } from './src/theme';
 import HomeScreen from './src/screens/HomeScreen';
 import TransactionsScreen from './src/screens/TransactionsScreen';
 import AccountsScreen from './src/screens/AccountsScreen';
@@ -30,6 +30,7 @@ const TAB_ICONS = {
 };
 
 function Tabs() {
+  const { colors } = useTheme();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -51,9 +52,17 @@ function Tabs() {
 export default function App() {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState(null);
+  const [themeMode, setThemeMode] = useState('light');
+  const systemTheme = useColorScheme();
 
   useEffect(() => {
-    getDb().then(() => setReady(true)).catch((e) => setError(String(e)));
+    getDb()
+      .then(getThemePreference)
+      .then((mode) => {
+        setThemeMode(mode || (systemTheme === 'dark' ? 'dark' : 'light'));
+        setReady(true);
+      })
+      .catch((e) => setError(String(e)));
   }, []);
 
   if (error) {
@@ -66,24 +75,39 @@ export default function App() {
   if (!ready) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ActivityIndicator size="large" color="#2563EB" />
       </View>
     );
   }
 
   return (
     <SafeAreaProvider>
-      <NavigationContainer>
-        <StatusBar style="dark" />
-        <Stack.Navigator>
-          <Stack.Screen name="Main" component={Tabs} options={{ headerShown: false }} />
-          <Stack.Screen name="AddTransaction" component={AddTransactionScreen} />
-          <Stack.Screen name="AddAccount" component={AddAccountScreen} />
-          <Stack.Screen name="AddCategory" component={AddCategoryScreen} />
-          <Stack.Screen name="Reports" component={ReportsScreen} options={{ title: 'Reports' }} />
-          <Stack.Screen name="Categories" component={CategoriesScreen} options={{ title: 'Categories' }} />
-        </Stack.Navigator>
-      </NavigationContainer>
+      <ThemeProvider initialMode={themeMode}>
+        <AppNavigation />
+      </ThemeProvider>
     </SafeAreaProvider>
+  );
+}
+
+function AppNavigation() {
+  const { mode, colors } = useTheme();
+  const navigationTheme = mode === 'dark' ? DarkTheme : DefaultTheme;
+  return (
+    <NavigationContainer
+      theme={{
+        ...navigationTheme,
+        colors: { ...navigationTheme.colors, primary: colors.primary, background: colors.bg, card: colors.card, text: colors.text, border: colors.border },
+      }}
+    >
+      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
+      <Stack.Navigator>
+        <Stack.Screen name="Main" component={Tabs} options={{ headerShown: false }} />
+        <Stack.Screen name="AddTransaction" component={AddTransactionScreen} />
+        <Stack.Screen name="AddAccount" component={AddAccountScreen} />
+        <Stack.Screen name="AddCategory" component={AddCategoryScreen} />
+        <Stack.Screen name="Reports" component={ReportsScreen} options={{ title: 'Reports' }} />
+        <Stack.Screen name="Categories" component={CategoriesScreen} options={{ title: 'Categories' }} />
+      </Stack.Navigator>
+    </NavigationContainer>
   );
 }

@@ -58,6 +58,10 @@ async function init() {
 
     CREATE INDEX IF NOT EXISTS idx_tx_date ON transactions(date);
     CREATE INDEX IF NOT EXISTS idx_tx_account ON transactions(account_id);
+    CREATE TABLE IF NOT EXISTS app_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
   `);
 
   const row = await db.getFirstAsync('SELECT COUNT(*) AS c FROM categories');
@@ -70,6 +74,23 @@ async function init() {
     }
   }
   return db;
+}
+
+export async function getThemePreference() {
+  const db = await getDb();
+  const row = await db.getFirstAsync(
+    'SELECT value FROM app_settings WHERE key = ?',
+    ['theme']
+  );
+  return row?.value === 'dark' || row?.value === 'light' ? row.value : null;
+}
+
+export async function setThemePreference(mode) {
+  const db = await getDb();
+  await db.runAsync(
+    'INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)',
+    ['theme', mode]
+  );
 }
 
 // ---------- Accounts ----------

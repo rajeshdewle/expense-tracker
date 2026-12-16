@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView,
   StyleSheet, Text, TextInput, TouchableOpacity, View,
@@ -6,7 +6,7 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { colors, typeColor } from '../theme';
+import { typeColor, useTheme } from '../theme';
 import { fromYMD, money, toYMD } from '../format';
 import { CategoryIcon } from '../icons';
 import {
@@ -20,6 +20,8 @@ const TYPES = [
 ];
 
 export default function AddTransactionScreen({ navigation, route }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const editId = route.params?.id;
   const [type, setType] = useState('expense');
   const [amount, setAmount] = useState('');
@@ -106,7 +108,7 @@ export default function AddTransactionScreen({ navigation, route }) {
   const accountLabel = type === 'transfer' ? 'From account' : type === 'income' ? 'Deposit to' : 'Paid from';
   const descriptionQuery = note.trim().toLocaleLowerCase();
   const descriptionSuggestions = previousDescriptions
-    .filter((description) => descriptionQuery.length >= 2
+    .filter((description) => descriptionQuery.length >= 1
       && description.toLocaleLowerCase().startsWith(descriptionQuery)
       && description.toLocaleLowerCase() !== descriptionQuery)
     .slice(0, 5);
@@ -133,7 +135,7 @@ export default function AddTransactionScreen({ navigation, route }) {
           {TYPES.map((t) => (
             <TouchableOpacity
               key={t.key}
-              style={[styles.segBtn, type === t.key && { backgroundColor: typeColor(t.key) }]}
+              style={[styles.segBtn, type === t.key && { backgroundColor: typeColor(t.key, colors) }]}
               onPress={() => {
                 setType(t.key);
                 setOpenPicker(null);
@@ -161,7 +163,7 @@ export default function AddTransactionScreen({ navigation, route }) {
 
         <Text style={styles.label}>Amount</Text>
         <TextInput
-          style={[styles.input, styles.amountInput, { color: typeColor(type) }]}
+          style={[styles.input, styles.amountInput, { color: typeColor(type, colors) }]}
           value={amount}
           onChangeText={setAmount}
           placeholder="0"
@@ -203,6 +205,8 @@ export default function AddTransactionScreen({ navigation, route }) {
 
         <Text style={styles.label}>{accountLabel}</Text>
         <PickerField
+          styles={styles}
+          colors={colors}
           icon={accountIcon(accounts.find((account) => account.id === accountId))}
           value={accounts.find((account) => account.id === accountId)?.name}
           placeholder="Select an account"
@@ -214,6 +218,8 @@ export default function AddTransactionScreen({ navigation, route }) {
           <>
             <Text style={styles.label}>To account</Text>
             <PickerField
+              styles={styles}
+              colors={colors}
               icon={accountIcon(accounts.find((account) => account.id === toAccountId))}
               value={accounts.find((account) => account.id === toAccountId)?.name}
               placeholder="Select an account"
@@ -227,6 +233,8 @@ export default function AddTransactionScreen({ navigation, route }) {
           <>
             <Text style={styles.label}>Category</Text>
             <PickerField
+              styles={styles}
+              colors={colors}
               icon="shape-outline"
               value={categories.find((category) => category.id === categoryId)?.name}
               placeholder="Select a category"
@@ -237,7 +245,7 @@ export default function AddTransactionScreen({ navigation, route }) {
           </>
         )}
 
-        <TouchableOpacity style={[styles.save, { backgroundColor: typeColor(type) }]} onPress={onSave}>
+        <TouchableOpacity style={[styles.save, { backgroundColor: typeColor(type, colors) }]} onPress={onSave}>
           <Text style={styles.saveText}>{editId ? 'Update' : 'Save'}</Text>
         </TouchableOpacity>
       </ScrollView>
@@ -349,7 +357,7 @@ function accountIcon(account) {
   return account.type === 'credit_card' ? 'credit-card' : account.type === 'bank' ? 'bank' : 'wallet';
 }
 
-function PickerField({ icon, value, placeholder, category, expanded, onPress }) {
+function PickerField({ styles, colors, icon, value, placeholder, category, expanded, onPress }) {
   return (
     <TouchableOpacity
       style={[styles.input, styles.pickerField]}
@@ -374,7 +382,8 @@ function PickerField({ icon, value, placeholder, category, expanded, onPress }) 
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors) {
+  return StyleSheet.create({
   keyboardAvoiding: { flex: 1 },
   container: { flex: 1, backgroundColor: colors.bg },
   formContent: { flexGrow: 1, padding: 16, paddingBottom: 40 },
@@ -423,4 +432,5 @@ const styles = StyleSheet.create({
   amountInput: { fontSize: 16, fontWeight: '700' },
   save: { marginTop: 28, padding: 16, borderRadius: 12, alignItems: 'center' },
   saveText: { color: '#fff', fontSize: 16, fontWeight: '700' },
-});
+  });
+}

@@ -1,9 +1,9 @@
-import React, { useLayoutEffect, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useState } from 'react';
 import {
   Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { colors } from '../theme';
+import { useTheme } from '../theme';
 import { saveAccount } from '../db';
 
 const TYPES = [
@@ -13,6 +13,8 @@ const TYPES = [
 ];
 
 export default function AddAccountScreen({ navigation, route }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const existing = route.params?.account;
   const [name, setName] = useState(existing?.name || '');
   const [type, setType] = useState(existing?.type || 'cash');
@@ -96,7 +98,8 @@ export default function AddAccountScreen({ navigation, route }) {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors) {
+  return StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   label: { fontSize: 13, color: colors.muted, marginTop: 18, marginBottom: 6, fontWeight: '600' },
   input: {
@@ -112,4 +115,5 @@ const styles = StyleSheet.create({
   typeText: { marginTop: 4, fontWeight: '600', color: colors.text, fontSize: 13 },
   save: { marginTop: 28, padding: 16, borderRadius: 12, alignItems: 'center', backgroundColor: colors.primary },
   saveText: { color: '#fff', fontSize: 16, fontWeight: '700' },
-});
+  });
+}

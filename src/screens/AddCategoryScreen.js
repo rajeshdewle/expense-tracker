@@ -1,13 +1,15 @@
-import React, { useLayoutEffect, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useState } from 'react';
 import {
   Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { colors, categoryColors } from '../theme';
+import { categoryColors, useTheme } from '../theme';
 import { CategoryIcon, ICON_CHOICES } from '../icons';
 import { saveCategory } from '../db';
 
 export default function AddCategoryScreen({ navigation, route }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const existing = route.params?.category;
   const [name, setName] = useState(existing?.name || '');
   const [type, setType] = useState(existing?.type || route.params?.type || 'expense');
@@ -57,7 +59,7 @@ export default function AddCategoryScreen({ navigation, route }) {
           <TouchableOpacity
             key={i}
             onPress={() => setIcon(i)}
-            style={[styles.iconCell, icon === i && { borderColor: colors.primary, backgroundColor: '#EFF6FF' }]}
+            style={[styles.iconCell, icon === i && { borderColor: colors.primary, backgroundColor: colors.softPrimary }]}
           >
             <MaterialCommunityIcons name={i} size={26} color={icon === i ? colors.primary : colors.muted} />
           </TouchableOpacity>
@@ -71,7 +73,8 @@ export default function AddCategoryScreen({ navigation, route }) {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors) {
+  return StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   label: { fontSize: 13, color: colors.muted, marginTop: 18, marginBottom: 6, fontWeight: '600' },
   input: {
@@ -94,4 +97,5 @@ const styles = StyleSheet.create({
   },
   save: { marginTop: 24, padding: 16, borderRadius: 12, alignItems: 'center', backgroundColor: colors.primary },
   saveText: { color: '#fff', fontSize: 16, fontWeight: '700' },
-});
+  });
+}

@@ -1,9 +1,9 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Alert, FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors } from '../theme';
+import { useTheme } from '../theme';
 import { money } from '../format';
 import { countAccountTransactions, deleteAccount, listAccounts } from '../db';
 
@@ -11,6 +11,8 @@ const TYPE_ICON = { cash: 'wallet', bank: 'bank', credit_card: 'credit-card' };
 const TYPE_LABEL = { cash: 'Cash', bank: 'Bank account', credit_card: 'Credit card' };
 
 export default function AccountsScreen({ navigation }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [accounts, setAccounts] = useState([]);
 
   const load = useCallback(async () => setAccounts(await listAccounts()), []);
@@ -79,7 +81,8 @@ export default function AccountsScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors) {
+  return StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   title: { fontSize: 22, fontWeight: '700', color: colors.text, padding: 16 },
   card: {
@@ -99,4 +102,5 @@ const styles = StyleSheet.create({
     position: 'absolute', right: 20, bottom: 24, width: 58, height: 58, borderRadius: 29,
     backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', elevation: 6,
   },
-});
+  });
+}

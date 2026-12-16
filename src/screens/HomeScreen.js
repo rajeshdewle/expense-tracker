@@ -1,9 +1,9 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors } from '../theme';
+import { useTheme } from '../theme';
 import { money, monthLabel, monthRange } from '../format';
 import { CategoryIcon } from '../icons';
 import { categoryTotals, listAccounts, monthlyTotals, periodSummary } from '../db';
@@ -11,6 +11,8 @@ import { categoryTotals, listAccounts, monthlyTotals, periodSummary } from '../d
 const SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export default function HomeScreen({ navigation }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth());
@@ -79,9 +81,9 @@ export default function HomeScreen({ navigation }) {
         </View>
 
         <View style={styles.summary}>
-          <SummaryBox label="Income" value={summary.income} color={colors.income} icon="arrow-down-left" />
+          <SummaryBox styles={styles} label="Income" value={summary.income} color={colors.income} icon="arrow-down-left" />
           <View style={styles.summaryDivider} />
-          <SummaryBox label="Expenses" value={summary.expense} color={colors.expense} icon="arrow-up-right" />
+          <SummaryBox styles={styles} label="Expenses" value={summary.expense} color={colors.expense} icon="arrow-up-right" />
         </View>
 
         <View style={styles.savedCard}>
@@ -113,8 +115,8 @@ export default function HomeScreen({ navigation }) {
           ))}
         </View>
         <View style={styles.legend}>
-          <Legend color={colors.income} label="Income" />
-          <Legend color={colors.expense} label="Expenses" />
+          <Legend styles={styles} color={colors.income} label="Income" />
+          <Legend styles={styles} color={colors.expense} label="Expenses" />
         </View>
 
         <View style={styles.sectionHeading}>
@@ -151,7 +153,7 @@ export default function HomeScreen({ navigation }) {
   );
 }
 
-function SummaryBox({ label, value, color, icon }) {
+function SummaryBox({ styles, label, value, color, icon }) {
   return (
     <View style={styles.summaryBox}>
       <View style={styles.summaryLabelRow}>
@@ -163,7 +165,7 @@ function SummaryBox({ label, value, color, icon }) {
   );
 }
 
-function Legend({ color, label }) {
+function Legend({ styles, color, label }) {
   return (
     <View style={styles.legendItem}>
       <View style={[styles.legendDot, { backgroundColor: color }]} />
@@ -172,13 +174,14 @@ function Legend({ color, label }) {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors) {
+  return StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   content: { paddingBottom: 28 },
   heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 12 },
   eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, color: colors.muted },
   title: { fontSize: 26, fontWeight: '700', color: colors.text, marginTop: 2 },
-  reportButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#EFF6FF', paddingHorizontal: 12, paddingVertical: 9, borderRadius: 18 },
+  reportButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.softPrimary, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 18 },
   reportButtonText: { marginLeft: 5, color: colors.primary, fontWeight: '600' },
   monthBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 10 },
   monthText: { fontSize: 16, fontWeight: '700', color: colors.text },
@@ -194,7 +197,7 @@ const styles = StyleSheet.create({
   summaryLabel: { fontSize: 12, color: colors.muted, marginLeft: 5 },
   summaryValue: { fontSize: 18, fontWeight: '700', marginTop: 7 },
   savedCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, marginHorizontal: 12, marginTop: 8, padding: 13, borderRadius: 14 },
-  savedIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#EFF6FF', alignItems: 'center', justifyContent: 'center' },
+  savedIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.softPrimary, alignItems: 'center', justifyContent: 'center' },
   savedText: { flex: 1, marginLeft: 10 },
   savedLabel: { fontSize: 12, color: colors.muted },
   savedValue: { fontSize: 16, fontWeight: '700', marginTop: 2 },
@@ -220,4 +223,5 @@ const styles = StyleSheet.create({
   categoryAmount: { fontSize: 13, fontWeight: '700', color: colors.text },
   track: { height: 5, backgroundColor: colors.border, borderRadius: 3, marginTop: 7, overflow: 'hidden' },
   fill: { height: 5, borderRadius: 3 },
-});
+  });
+}

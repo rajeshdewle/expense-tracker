@@ -1,10 +1,10 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BackHandler, ScrollView, StyleSheet, Text, TouchableOpacity, View,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { colors } from '../theme';
+import { useTheme } from '../theme';
 import { dayLabel, money, monthLabel, monthRange } from '../format';
 import { CategoryIcon } from '../icons';
 import { categoryTotals, categoryTransactions, monthlyTotals, periodSummary } from '../db';
@@ -12,6 +12,8 @@ import { categoryTotals, categoryTransactions, monthlyTotals, periodSummary } fr
 const SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export default function ReportsScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth());
@@ -135,10 +137,10 @@ export default function ReportsScreen() {
             </View>
 
             <View style={styles.card}>
-              <Row label="Income" value={money(summary.income)} color={colors.income} />
-              <Row label="Expense" value={money(summary.expense)} color={colors.expense} />
+              <Row styles={styles} label="Income" value={money(summary.income)} color={colors.income} />
+              <Row styles={styles} label="Expense" value={money(summary.expense)} color={colors.expense} />
               <View style={styles.divider} />
-              <Row label={saved >= 0 ? 'Saved' : 'Overspent'} value={money(Math.abs(saved))} color={saved >= 0 ? colors.income : colors.expense} bold />
+              <Row styles={styles} label={saved >= 0 ? 'Saved' : 'Overspent'} value={money(Math.abs(saved))} color={saved >= 0 ? colors.income : colors.expense} bold />
             </View>
 
             <Text style={styles.section}>Last 6 months</Text>
@@ -154,8 +156,8 @@ export default function ReportsScreen() {
               ))}
             </View>
             <View style={styles.legend}>
-              <Legend color={colors.income} label="Income" />
-              <Legend color={colors.expense} label="Expense" />
+              <Legend styles={styles} color={colors.income} label="Income" />
+              <Legend styles={styles} color={colors.expense} label="Expense" />
             </View>
 
             <Text style={styles.section}>By category</Text>
@@ -205,7 +207,7 @@ export default function ReportsScreen() {
   );
 }
 
-function Row({ label, value, color, bold }) {
+function Row({ styles, label, value, color, bold }) {
   return (
     <View style={styles.row}>
       <Text style={[styles.rowLabel, bold && { fontWeight: '700' }]}>{label}</Text>
@@ -214,7 +216,7 @@ function Row({ label, value, color, bold }) {
   );
 }
 
-function Legend({ color, label }) {
+function Legend({ styles, color, label }) {
   return (
     <View style={styles.legendItem}>
       <View style={[styles.dot, { backgroundColor: color }]} />
@@ -223,7 +225,8 @@ function Legend({ color, label }) {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors) {
+  return StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   monthBar: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
@@ -273,4 +276,5 @@ const styles = StyleSheet.create({
   entryDate: { fontSize: 14, fontWeight: '600', color: colors.text },
   entrySub: { fontSize: 12, color: colors.muted, marginTop: 3 },
   entryAmount: { fontSize: 15, fontWeight: '700' },
-});
+  });
+}

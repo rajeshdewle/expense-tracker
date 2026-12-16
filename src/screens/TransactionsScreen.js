@@ -5,7 +5,7 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, typeColor } from '../theme';
+import { typeColor, useTheme } from '../theme';
 import { dayLabel, money, monthLabel, monthRange } from '../format';
 import { CategoryIcon } from '../icons';
 import {
@@ -13,6 +13,8 @@ import {
 } from '../db';
 
 export default function TransactionsScreen({ navigation }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth());
@@ -115,7 +117,7 @@ export default function TransactionsScreen({ navigation }) {
             {`  •  ${t.account_name}`}
           </Text>
         </View>
-        <Text style={[styles.amount, { color: typeColor(t.type) }]}>
+        <Text style={[styles.amount, { color: typeColor(t.type, colors) }]}>
           {sign}
           {money(t.amount)}
         </Text>
@@ -180,9 +182,9 @@ export default function TransactionsScreen({ navigation }) {
       </View>
 
       <View style={styles.summary}>
-        <SummaryBox label="Income" value={summary.income} color={colors.income} />
-        <SummaryBox label="Expense" value={summary.expense} color={colors.expense} />
-        <SummaryBox label="Total balance" value={totalBalance} color={colors.text} />
+        <SummaryBox styles={styles} label="Income" value={summary.income} color={colors.income} />
+        <SummaryBox styles={styles} label="Expense" value={summary.expense} color={colors.expense} />
+        <SummaryBox styles={styles} label="Total balance" value={totalBalance} color={colors.text} />
       </View>
 
       <SectionList
@@ -209,7 +211,7 @@ export default function TransactionsScreen({ navigation }) {
   );
 }
 
-function SummaryBox({ label, value, color }) {
+function SummaryBox({ styles, label, value, color }) {
   return (
     <View style={styles.summaryBox}>
       <Text style={styles.summaryLabel}>{label}</Text>
@@ -220,7 +222,8 @@ function SummaryBox({ label, value, color }) {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(colors) {
+  return StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   header: {
     paddingHorizontal: 16, paddingTop: 8, flexDirection: 'row',
@@ -267,4 +270,5 @@ const styles = StyleSheet.create({
     position: 'absolute', right: 20, bottom: 24, width: 58, height: 58, borderRadius: 29,
     backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', elevation: 6,
   },
-});
+  });
+}
